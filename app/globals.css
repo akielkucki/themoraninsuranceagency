@@ -1,26 +1,187 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/*
+ * The brief allows ten colors, six type styles and two corner radii, so
+ * Tailwind's own scales are cleared. A class such as `bg-blue-500`,
+ * `text-lg`, `rounded-full` or `shadow-md` produces nothing here.
+ */
+@theme {
+  --color-*: initial;
+  --text-*: initial;
+  --font-*: initial;
+  --radius-*: initial;
+  --shadow-*: initial;
+  --drop-shadow-*: initial;
+  --inset-shadow-*: initial;
+
+  --color-green: #056033;
+  --color-green-deep: #03432a;
+  --color-sage: #b9cfa1;
+  --color-sage-light: #edf3e6;
+  --color-white: #ffffff;
+  --color-ink: #1e1e1d;
+  --color-ink-soft: #4a4b4b;
+  --color-line: #6f8a78;
+  --color-error: #a3261b;
+  --color-transparent: transparent;
+  --color-current: currentColor;
+
+  --radius-control: 8px;
+  --radius-photo: 12px;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-alegreya-sans), "Gill Sans", "Trebuchet MS", sans-serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+/* The six type styles. Size, line height and weight always travel together. */
+@utility type-display {
+  font-size: 2.625rem;
+  line-height: 2.8125rem;
+  font-weight: 800;
+  text-wrap: balance;
+  @variant md {
+    font-size: 4rem;
+    line-height: 4.125rem;
+  }
+}
+@utility type-h2 {
+  font-size: 2rem;
+  line-height: 2.25rem;
+  font-weight: 800;
+  text-wrap: balance;
+  @variant md {
+    font-size: 2.625rem;
+    line-height: 2.875rem;
+  }
+}
+@utility type-h3 {
+  font-size: 1.5rem;
+  line-height: 1.875rem;
+  font-weight: 700;
+  @variant md {
+    font-size: 1.625rem;
+    line-height: 2rem;
+  }
+}
+@utility type-lead {
+  font-size: 1.3125rem;
+  line-height: 1.9375rem;
+  font-weight: 400;
+  @variant md {
+    font-size: 1.4375rem;
+    line-height: 2.125rem;
+  }
+}
+@utility type-body {
+  font-size: 1.1875rem;
+  line-height: 1.875rem;
+  font-weight: 400;
+}
+@utility type-small {
+  font-size: 1rem;
+  line-height: 1.5rem;
+  font-weight: 500;
+}
+
+/* 1200 px of content plus the side padding. */
+@utility container-page {
+  margin-inline: auto;
+  width: 100%;
+  max-width: 80rem;
+  padding-inline: 1.5rem;
+  @variant md {
+    padding-inline: 2.5rem;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@utility section-y {
+  padding-block: 4.5rem;
+  @variant lg {
+    padding-block: 7rem;
+  }
+}
+
+/* Paragraphs stay under 65 characters. */
+@utility measure {
+  max-width: 34rem;
+}
+
+/* Text links: the underline thickens on hover. CSS only. */
+@utility text-link {
+  text-decoration-line: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 5px;
+  transition: text-decoration-thickness 150ms;
+  @variant hover {
+    text-decoration-thickness: 2px;
+  }
+}
+
+/* Same, for list and menu links that start without an underline. */
+@utility quiet-link {
+  text-decoration-line: underline;
+  text-decoration-color: transparent;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 5px;
+  transition:
+    text-decoration-thickness 150ms,
+    text-decoration-color 150ms;
+  @variant hover {
+    text-decoration-color: currentColor;
+    text-decoration-thickness: 2px;
+  }
+}
+
+@layer base {
+  :root {
+    color-scheme: light;
+    --focus: var(--color-green);
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+    /* Keeps focused items clear of the buttons fixed to the bottom on phones. */
+    scroll-padding-block: 1.5rem 6rem;
+  }
+
+  body {
+    @apply type-body bg-white text-ink font-sans;
+    /* Phone numbers and dollar amounts read better with full-height figures. */
+    font-variant-numeric: lining-nums;
+  }
+
+  p,
+  blockquote {
+    text-wrap: pretty;
+  }
+
+  /* The ring has to stay visible on every section background. */
+  .bg-green,
+  .bg-green-deep {
+    --focus: var(--color-white);
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: 3px;
+  }
+
+  ::selection {
+    background: var(--color-sage);
+    color: var(--color-ink);
+  }
+}
+
+/* With reduced motion nothing moves and nothing waits to be revealed. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0ms !important;
+  }
+  [data-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
+  }
 }
